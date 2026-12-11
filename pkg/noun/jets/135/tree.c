@@ -1000,8 +1000,41 @@ static u3j_core _135_hex_wasm_sur_d[] = {
   {}
 };
 
+// With -Dcopt=-DU3_ARVO_TEST, compare every result to its Hoon arm.
+#ifdef U3_ARVO_TEST
+# define ARVO_ICE c3n
+#else
+# define ARVO_ICE c3y
+#endif
+static u3j_harm _135_arvo_loop_a[] = {
+  { "loop", u3w_arvo_loop, ARVO_ICE },
+  {}
+};
+
+static u3j_core _135_part_d[] = {
+  { "arvo-loop-v1", 15, _135_arvo_loop_a, 0, no_hashes },
+  {}
+};
+
+static u3j_harm _135_arvo_poke_a[] = {{".2", u3w_arvo_poke, ARVO_ICE}, {}};
+static u3j_harm _135_arvo_peek_a[] = {{".2", u3w_arvo_peek, ARVO_ICE}, {}};
+static u3j_harm _135_arvo_load_a[] = {{".2", u3w_arvo_load, ARVO_ICE}, {}};
+static u3j_harm _135_arvo_wish_a[] = {{".2", u3w_arvo_wish, ARVO_ICE}, {}};
+
+#undef ARVO_ICE
+
+static u3j_core _135_arvo_d[] = {
+  { "poke", 15, _135_arvo_poke_a, 0, no_hashes },
+  { "peek", 15, _135_arvo_peek_a, 0, no_hashes },
+  { "load", 15, _135_arvo_load_a, 0, no_hashes },
+  { "wish", 15, _135_arvo_wish_a, 0, no_hashes },
+  {}
+};
+
 static u3j_core _135_hex_d[] =
-  { { "non", 7, 0, _135_non_d, no_hashes },
+  { { "arvo-v1", 15, 0, _135_arvo_d, no_hashes },
+    { "part", 7, 0, _135_part_d, no_hashes },
+    { "non", 7, 0, _135_non_d, no_hashes },
 
     { "lull",   3, 0, _135_lull_d, no_hashes },
 

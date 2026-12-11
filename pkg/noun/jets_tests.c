@@ -1307,10 +1307,38 @@ _test_tree(void)
   return ret_i;
 }
 
+// Exercise completion without any Hoon hooks. The caller retains the
+// original door, even when empty worklists are removed and out is reversed.
+static c3_i
+_test_arvo_loop(void)
+{
+  u3_noun sol = u3nt(42, 43, 44);
+  u3_noun pan = u3nc(u3nc(0, 0), u3_nul);
+  u3_noun run = u3nt(u3k(pan), pan, u3_nul);
+  u3_noun out = u3nt(2, 1, u3_nul);
+  u3_noun sta = u3nq(u3k(run), out, u3nc(0, 0), u3nc(0, 0));
+  u3_noun dor = u3nq(0, u3nc(0, u3k(sol)), sta, 0);
+  u3_noun pro = u3w_arvo_loop(dor);
+  u3_noun exp = u3nt(c3y, u3nt(1, 2, u3_nul), sol);
+  c3_i ret_i = (c3y == u3r_sing(exp, pro)) &&
+               (c3y == u3r_sing(run, u3x_at(28, dor)));
+
+  u3z(run);
+  u3z(dor);
+  u3z(exp);
+  u3z(pro);
+  return ret_i;
+}
+
 static c3_i
 _test_jets(void)
 {
   c3_i ret_i = 1;
+
+  if ( !_test_arvo_loop() ) {
+    fprintf(stderr, "test jets: arvo loop: failed\r\n");
+    ret_i = 0;
+  }
 
   if ( !_test_slaw_nul() ) {
     fprintf(stderr, "test jets: slaw_nul: failed\r\n");

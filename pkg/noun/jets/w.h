@@ -5,6 +5,14 @@
 
 #include "types.h"
 
+  /** Arvo.
+  **/
+    u3_noun u3w_arvo_poke(u3_noun);
+    u3_noun u3w_arvo_peek(u3_noun);
+    u3_noun u3w_arvo_load(u3_noun);
+    u3_noun u3w_arvo_wish(u3_noun);
+    u3_noun u3w_arvo_loop(u3_noun);
+
   /** Tier 1.
   **/
     u3_noun u3wa_add(u3_noun);
