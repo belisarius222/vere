@@ -130,6 +130,51 @@ u3w_arvo_load(u3_noun cor)
   return pro;
 }
 
+// +shaz hashes the minimal byte representation, including when now is
+// zero. Use the same SHA-512 implementation as +shal without a Hoon call.
+static u3_atom
+_arvo_mix(u3_atom eny, u3_atom dat)
+{
+  u3_atom mix = u3qc_cat(3, eny, dat);
+  u3_atom ent = u3qe_shaz(mix);
+  u3z(mix);
+  return ent;
+}
+
+// Quiet +poke:pith can finish these events without running a vane. Leave
+// verbose events and invalid samples to Hoon for logging and diagnostics.
+// Consume nex only on success.
+static u3_weak
+_arvo_local(u3_noun ker, u3_noun nex, u3_noun ovo)
+{
+  u3_noun wir, tag, dat;
+  u3x_trel(ovo, &wir, &tag, &dat);
+  if ( (c3y != u3x_at(6, nex)) || (c3n == u3du(wir)) ) {
+    return u3_none;
+  }
+
+  if ( (c3__wack == tag) && (c3y == u3ud(dat)) ) {
+    u3_atom ent = _arvo_mix(u3x_at(11, nex), dat);
+    nex = u3i_edit(nex, 11, ent);
+  }
+  else if ( (c3__verb == tag) && (u3_nul == u3h(wir)) ) {
+    u3_noun lac = c3n;  // no argument toggles lac from yes to no
+    if ( u3_nul != dat ) {
+      if ( (c3n == u3du(dat)) || (u3_nul != u3h(dat)) ||
+           ((c3y != u3t(dat)) && (c3n != u3t(dat))) ) {
+        return u3_none;
+      }
+      lac = u3t(dat);
+    }
+    nex = u3i_edit(nex, 6, lac);
+  }
+  else {
+    return u3_none;
+  }
+
+  return u3nc(u3_nul, u3i_edit(u3k(ker), 13, nex));
+}
+
 u3_noun
 u3w_arvo_poke(u3_noun cor)
 {
@@ -140,13 +185,15 @@ u3w_arvo_poke(u3_noun cor)
   u3x_trel(u3h(sol), &who, &old, &eny);
 
   u3t_sstack_push(u3i_string("poke/arvo"));
-  u3_noun mix = u3qc_cat(3, u3x_atom(eny), u3x_atom(now));
-  u3_noun ent = _arvo_apply(ker, "hash", mix);
+  u3_noun ent = _arvo_mix(u3x_atom(eny), u3x_atom(now));
   u3_noun nex = u3nc(u3nt(u3k(who), u3k(now), ent), u3k(u3t(sol)));
-  u3t_mean(_arvo_apply(ker, "trace", u3k(u3x_at(6, ovo))));
-  u3_noun eng = _arvo_apply(ker, "engine", nex);
-  u3_noun pro = _arvo_run(ker, eng, "poke", u3k(ovo));
-  u3t_drop();
+  u3_weak pro = _arvo_local(ker, nex, ovo);
+  if ( u3_none == pro ) {
+    u3t_mean(_arvo_apply(ker, "trace", u3k(u3x_at(6, ovo))));
+    u3_noun eng = _arvo_apply(ker, "engine", nex);
+    pro = _arvo_run(ker, eng, "poke", u3k(ovo));
+    u3t_drop();
+  }
   u3t_sstack_pop();
   return pro;
 }
@@ -164,6 +211,44 @@ u3w_arvo_wish(u3_noun cor)
   u3z(vaz);
   u3t_sstack_pop();
   return pro;
+}
+
+// +en-omen for %once produces [view (scot %p our) desk (scot %da now) path]
+// for an atomic view. Share just the two formatted atoms across queries.
+// Use a single versioned memo slot, so advancing time replaces the entry
+// instead of retaining every timestamp. Never cache the scry result.
+static u3_noun
+_arvo_encode(u3_noun ker, u3_noun omn)
+{
+  u3_noun vis, bek, tyl;
+  u3x_trel(omn, &vis, &bek, &tyl);
+  if ( c3y == u3du(vis) ) {
+    return _arvo_apply(ker, "encode", u3k(omn));
+  }
+
+  u3_noun our, syd, cas;
+  u3x_trel(bek, &our, &syd, &cas);
+  u3_noun now = u3t(cas);
+  u3_noun key = u3z_key(c3_s4('a','o','m','1'), u3_nul);
+  u3_weak hit = u3z_find_up(key);
+  if ( u3_none != hit ) {
+    u3_noun who, wen, pat, dat;
+    if ( (c3y == u3r_qual(hit, &who, &wen, &pat, &dat)) &&
+         (c3y == u3r_sing(our, who)) && (c3y == u3r_sing(now, wen)) ) {
+      u3_noun pax = u3nq(u3k(vis), u3k(pat), u3k(syd),
+                         u3nc(u3k(dat), u3k(tyl)));
+      u3z(hit);
+      u3z(key);
+      return pax;
+    }
+    u3z(hit);
+  }
+
+  u3_noun pax = _arvo_apply(ker, "encode", u3k(omn));
+  u3_noun val = u3nq(u3k(our), u3k(now),
+                     u3k(u3x_at(6, pax)), u3k(u3x_at(30, pax)));
+  u3z(u3z_save(u3z_memo_keep, key, val));
+  return pax;
 }
 
 u3_noun
@@ -205,7 +290,7 @@ u3w_arvo_peek(u3_noun cor)
     u3_noun met = u3t(u3t(res));
     u3_noun dat = u3nc(u3k(u3h(met)), u3k(u3x_at(7, met)));
     if ( c3y == pat ) {
-      u3_noun pax = _arvo_apply(ker, "encode", u3k(omn));
+      u3_noun pax = _arvo_encode(ker, omn);
       dat = u3nt(c3__omen, pax, dat);
     }
     pro = u3nc(u3_nul, dat);

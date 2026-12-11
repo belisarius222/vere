@@ -37,20 +37,19 @@
   }
 
   static u3_atom
-  _cqe_shal(u3_atom wid,
-            u3_atom dat)
+  _cqe_shal(c3_w len_w, u3_atom dat)
   {
-    c3_w len_w;
-    if ( !u3r_word_fit(&len_w, wid) ) {
-      return u3m_bail(c3__fail);
-    }
-    else {
-      c3_y  out_y[64];
-      c3_y* dat_y = u3r_bytes_alloc(0, len_w, dat);
-      urcrypt_shal(dat_y, len_w, out_y);
-      u3a_free(dat_y);
-      return u3i_bytes(64, out_y);
-    }
+    c3_y  out_y[64];
+    c3_y* dat_y = u3r_bytes_alloc(0, len_w, dat);
+    urcrypt_shal(dat_y, len_w, out_y);
+    u3a_free(dat_y);
+    return u3i_bytes(64, out_y);
+  }
+
+  u3_atom
+  u3qe_shaz(u3_atom dat)
+  {
+    return _cqe_shal(u3r_met(3, dat), dat);
   }
 
   static u3_atom
@@ -110,7 +109,11 @@
     {
       return u3m_bail(c3__exit);
     } else {
-      return _cqe_shal(a, b);
+      c3_w len_w;
+      if ( !u3r_word_fit(&len_w, a) ) {
+        return u3m_bail(c3__fail);
+      }
+      return _cqe_shal(len_w, b);
     }
   }
 

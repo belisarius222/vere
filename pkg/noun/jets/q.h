@@ -132,6 +132,7 @@
     u3_noun u3qe_lune(u3_atom);
     u3_noun u3qe_trip(u3_atom);
 
+    u3_atom u3qe_shaz(u3_atom);
     u3_atom u3qe_scot(u3_atom, u3_atom);
     u3_atom u3qe_scow(u3_atom, u3_atom);
 
